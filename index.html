@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crivo — Certificados e Subdomínios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340;9..144,480;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0A0C10;
+    --bg-raised:#12151B;
+    --bg-raised-2:#171B22;
+    --border:#232832;
+    --border-soft:#1A1E26;
+    --ink:#E9E6DF;
+    --ink-dim:#9AA1AD;
+    --ink-faint:#5D6472;
+    --gold:#C9A227;
+    --gold-soft:rgba(201,162,39,0.14);
+    --green:#5EA57E;
+    --green-soft:rgba(94,165,126,0.14);
+    --rust:#C06A4E;
+    --rust-soft:rgba(192,106,78,0.14);
+    --shadow: 0 20px 60px -30px rgba(0,0,0,0.7);
+    --radius: 3px;
+  }
+  [data-theme="light"]{
+    --bg:#F3F0E8;
+    --bg-raised:#FFFDF8;
+    --bg-raised-2:#FBF8F1;
+    --border:#DDD6C4;
+    --border-soft:#E7E1D2;
+    --ink:#211E17;
+    --ink-dim:#6B6555;
+    --ink-faint:#9C9581;
+    --gold:#946E10;
+    --gold-soft:rgba(148,110,16,0.12);
+    --green:#3E7C57;
+    --green-soft:rgba(62,124,87,0.12);
+    --rust:#A24D30;
+    --rust-soft:rgba(162,77,48,0.12);
+    --shadow: 0 20px 60px -32px rgba(60,50,20,0.25);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background .3s ease, color .3s ease;
+    min-height:100vh;
+  }
+  #root{min-height:100vh;}
+
+  ::selection{ background:var(--gold-soft); color:var(--ink); }
+
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .display{ font-family:'Fraunces', serif; }
+
+  a{ color:inherit; }
+
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:10px; }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--ink-faint); }
+
+  button{ font-family:inherit; cursor:pointer; }
+  input{ font-family:inherit; }
+
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  .shell{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 28px 120px;
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:26px 28px;
+    max-width:1080px;
+    margin:0 auto;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand-mark{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:0.01em;
+  }
+  .brand-sub{
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .theme-toggle{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:border-color .2s, color .2s;
+  }
+  .theme-toggle:hover{ border-color:var(--gold); color:var(--gold); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:56px 0 40px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:14px; height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:480;
+    font-size:clamp(32px, 5vw, 52px);
+    line-height:1.08;
+    margin:0 0 18px;
+    max-width:16ch;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{ font-style:italic; color:var(--gold); }
+  .hero p{
+    color:var(--ink-dim);
+    font-size:16px;
+    line-height:1.6;
+    max-width:52ch;
+    margin:0 0 34px;
+  }
+
+  .search-row{
+    display:flex;
+    gap:10px;
+    max-width:640px;
+  }
+  .search-field{
+    flex:1;
+    position:relative;
+    display:flex;
+    align-items:center;
+    background:var(--bg-raised);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    transition:border-color .2s;
+  }
+  .search-field:focus-within{ border-color:var(--gold); }
+  .search-field .prompt{
+    padding-left:16px;
+    color:var(--ink-faint);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+  }
+  .search-field input{
+    flex:1;
+    background:transparent;
+    border:0;
+    outline:0;
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    padding:15px 12px 15px 8px;
+  }
+  .search-field input::placeholder{ color:var(--ink-faint); }
+
+  .btn-primary{
+    background:var(--gold);
+    color:#171205;
+    border:none;
+    padding:0 26px;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    border-radius:var(--radius);
+    transition:filter .15s, transform .15s;
+    white-space:nowrap;
+  }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-primary:active{ transform:translateY(1px); }
+  .btn-primary:disabled{ opacity:0.6; cursor:default; }
+
+  .chips{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .chips span{
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+  .chip{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:5px 11px;
+    border-radius:20px;
+    transition:all .15s;
+  }
+  .chip:hover{ border-color:var(--gold); color:var(--gold); }
+
+  .error-banner{
+    margin-top:18px;
+    padding:14px 16px;
+    background:var(--rust-soft);
+    border:1px solid var(--rust);
+    border-radius:var(--radius);
+    color:var(--ink);
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    max-width:640px;
+  }
+  .error-banner button{
+    background:transparent;
+    border:1px solid var(--rust);
+    color:var(--ink);
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:var(--radius);
+    white-space:nowrap;
+  }
+
+  /* ---------- Stat strip ---------- */
+  .stat-strip{
+    display:grid;
+    grid-template-columns:auto repeat(4, 1fr);
+    gap:0;
+    align-items:stretch;
+    margin:44px 0 8px;
+    border:1px solid var(--border-soft);
+    background:var(--bg-raised);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .seal{
+    width:112px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-right:1px solid var(--border-soft);
+    padding:18px;
+  }
+  .seal-ring{
+    width:64px; height:64px;
+    border-radius:50%;
+    border:1.5px dashed var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    animation:spin 50s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .seal-ring{ animation:none; } }
+  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .seal-letter{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:20px;
+    color:var(--gold);
+    animation:counter-spin 50s linear infinite;
+  }
+  @keyframes counter-spin{ from{transform:rotate(0deg);} to{transform:rotate(-360deg);} }
+
+  .stat{
+    padding:18px 20px;
+    border-right:1px solid var(--border-soft);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat-value{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:600;
+    line-height:1.1;
+  }
+  .stat-value.gold{ color:var(--gold); }
+  .stat-value.green{ color:var(--green); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    margin-top:6px;
+  }
+
+  @media (max-width:760px){
+    .stat-strip{ grid-template-columns:1fr 1fr; }
+    .seal{ display:none; }
+  }
+
+  /* ---------- Sections ---------- */
+  .section{ margin-top:56px; }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--border-soft);
+    padding-bottom:14px;
+  }
+  .section-title{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .section-title h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0;
+  }
+  .section-title .count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-faint);
+  }
+  .section-controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+
+  .select{
+    background:var(--bg-raised);
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    font-size:12px;
+    padding:7px 10px;
+    border-radius:var(--radius);
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .filter-input{
+    background:var(--bg-raised);
+    border:1px solid var(--border);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:7px 12px;
+    border-radius:var(--radius);
+    width:200px;
+  }
+  .filter-input::placeholder{ color:var(--ink-faint); }
+
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    font-size:12px;
+    padding:7px 12px;
+    border-radius:var(--radius);
+    transition:border-color .15s, color .15s;
+  }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold); }
+
+  /* ---------- Cert grid ---------- */
+  .cert-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:12px;
+  }
+  .cert-card{
+    background:var(--bg-raised);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    transition:border-color .15s;
+  }
+  .cert-card:hover{ border-color:var(--border); }
+  .cert-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .cert-subject{
+    font-size:14.5px;
+    font-weight:600;
+    line-height:1.35;
+    word-break:break-all;
+  }
+  .badge{
+    font-size:10px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:20px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .badge.valid{ background:var(--green-soft); color:var(--green); }
+  .badge.expired{ background:var(--rust-soft); color:var(--rust); }
+
+  .cert-meta{
+    font-size:12.5px;
+    color:var(--ink-dim);
+    line-height:1.7;
+  }
+  .cert-meta .row{ display:flex; justify-content:space-between; gap:10px; }
+  .cert-meta .k{ color:var(--ink-faint); }
+
+  .cert-hash{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--border-soft);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .cert-hash button{
+    background:transparent;
+    border:none;
+    color:var(--ink-faint);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:0;
+    transition:color .15s;
+  }
+  .cert-hash button:hover{ color:var(--gold); }
+
+  .san-toggle{
+    margin-top:8px;
+    font-size:11.5px;
+    color:var(--gold);
+    background:none;
+    border:none;
+    padding:0;
+  }
+  .san-list{
+    margin-top:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    max-height:140px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+
+  /* ---------- Hostnames ---------- */
+  .host-panel{
+    background:var(--bg-raised);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .host-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    max-height:520px;
+    overflow-y:auto;
+  }
+  .host-item{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:10px 16px;
+    border-bottom:1px solid var(--border-soft);
+    border-right:1px solid var(--border-soft);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .host-item .name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .host-item .name .root{ color:var(--ink-faint); }
+  .host-item button{
+    background:none;
+    border:none;
+    color:var(--ink-faint);
+    flex-shrink:0;
+    opacity:0;
+    transition:opacity .15s, color .15s;
+    font-size:11px;
+  }
+  .host-item:hover button{ opacity:1; }
+  .host-item button:hover{ color:var(--gold); }
+
+  .load-more-row{
+    padding:14px 16px;
+    text-align:center;
+    border-top:1px solid var(--border-soft);
+  }
+
+  /* ---------- Loading ---------- */
+  .loading-wrap{ position:relative; overflow:hidden; border:1px solid var(--border-soft); border-radius:var(--radius); background:var(--bg-raised); }
+  .scan-line{
+    position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation:scan 1.8s ease-in-out infinite;
+  }
+  @keyframes scan{
+    0%{ top:0; opacity:0; }
+    10%{ opacity:1; }
+    90%{ opacity:1; }
+    100%{ top:100%; opacity:0; }
+  }
+  .skeleton-row{
+    height:16px;
+    margin:16px 18px;
+    background:var(--border-soft);
+    border-radius:2px;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:0.5; } 50%{ opacity:0.9; } }
+  @media (prefers-reduced-motion: reduce){
+    .scan-line, .skeleton-row{ animation:none; }
+  }
+
+  /* ---------- Empty state ---------- */
+  .empty-state{
+    margin-top:60px;
+    padding:50px 30px;
+    text-align:center;
+    border:1px dashed var(--border);
+    border-radius:var(--radius);
+    color:var(--ink-faint);
+  }
+  .empty-state .glyph{
+    font-family:'Fraunces', serif;
+    font-size:34px;
+    color:var(--border);
+    margin-bottom:10px;
+  }
+  .empty-state p{ font-size:13.5px; max-width:40ch; margin:0 auto; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:var(--bg);
+    font-size:13px;
+    padding:10px 18px;
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    z-index:50;
+    animation:toast-in .2s ease;
+  }
+  @keyframes toast-in{ from{ opacity:0; transform:translate(-50%, 8px); } to{ opacity:1; transform:translate(-50%, 0); } }
+
+  footer{
+    max-width:1080px;
+    margin:80px auto 0;
+    padding:22px 28px;
+    border-top:1px solid var(--border-soft);
+    color:var(--ink-faint);
+    font-size:12px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  @media (max-width:600px){
+    .search-row{ flex-direction:column; }
+    .btn-primary{ padding:14px; }
+    .host-list{ grid-template-columns:1fr; max-height:420px; }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="boot-hint" style="max-width:520px;margin:80px auto;padding:24px 26px;font-family:'IBM Plex Sans',sans-serif;color:#9AA1AD;background:#12151B;border:1px solid #232832;border-radius:4px;">
+    <strong style="color:#E9E6DF;">Carregando o Crivo…</strong>
+    <p style="font-size:13px;line-height:1.6;">Se esta mensagem não sumir em alguns segundos, os scripts abaixo podem estar bloqueados nesta rede (firewall, extensão de bloqueio de anúncios ou proxy corporativo):</p>
+    <ul style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.8;padding-left:18px;">
+      <li>cdnjs.cloudflare.com</li>
+    </ul>
+    <p style="font-size:13px;">Abra o Console do navegador (F12) para ver o erro exato, ou tente em outra rede/navegador.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+
+<script>
+  window.addEventListener("error", function(e){
+    var hint = document.getElementById("boot-hint");
+    if(hint){
+      hint.innerHTML = "<strong style='color:#C06A4E;'>Erro ao carregar</strong><p style='font-size:13px;font-family:IBM Plex Mono,monospace;color:#E9E6DF;'>" + (e.message || "erro desconhecido") + "</p><p style='font-size:13px;'>Abra o Console (F12) para mais detalhes.</p>";
+    }
+  });
+</script>
+
+<script type="text/plain" id="app-source">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+const CERT_URL = (d) => `https://ctl.shodan.io/api/v1/domain/${d}`;
+const HOST_URL = (d) => `https://ctl.shodan.io/api/v1/domain/${d}/hostnames`;
+const PROXIES = [
+  (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+  (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+];
+const EXAMPLES = ["tesla.com", "github.com", "shodan.io"];
+
+function cleanDomain(raw){
+  let d = raw.trim().toLowerCase();
+  d = d.replace(/^https?:\/\//, "");
+  d = d.replace(/\/.*$/, "");
+  d = d.replace(/^www\./, "");
+  return d;
+}
+
+async function fetchJson(url){
+  let lastErr = null;
+  try{
+    const r = await fetch(url, { headers: { "Accept": "application/json" } });
+    if(!r.ok) throw new Error("status " + r.status);
+    return await r.json();
+  }catch(e){ lastErr = e; }
+
+  for(const buildProxyUrl of PROXIES){
+    try{
+      const r = await fetch(buildProxyUrl(url));
+      if(!r.ok) throw new Error("status " + r.status);
+      return await r.json();
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("Falha desconhecida");
+}
+
+function fmtDate(epochSeconds){
+  if(!epochSeconds) return "—";
+  const d = new Date(epochSeconds * 1000);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function truncHash(h){
+  if(!h) return "";
+  if(h.length <= 24) return h;
+  return h.slice(0, 12) + "…" + h.slice(-8);
+}
+
+function useToast(){
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+  const show = useCallback((msg) => {
+    setToast(msg);
+    if(timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 1600);
+  }, []);
+  return [toast, show];
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  return Promise.resolve();
+}
+
+function Seal(){
+  return (
+    <div className="seal">
+      <div className="seal-ring">
+        <span className="seal-letter">CT</span>
+      </div>
+    </div>
+  );
+}
+
+function StatStrip({ certs, hostnames }){
+  const now = Date.now() / 1000;
+  const validCount = certs.filter(c => c.not_after > now).length;
+  const expiredCount = certs.length - validCount;
+  const issuers = new Set(certs.map(c => c.issuer_cn || "—"));
+  const mostRecent = certs.reduce((max, c) => Math.max(max, c.not_before || 0), 0);
+
+  return (
+    <div className="stat-strip">
+      <Seal />
+      <div className="stat">
+        <div className="stat-value gold">{certs.length}</div>
+        <div className="stat-label">Certificados</div>
+      </div>
+      <div className="stat">
+        <div className="stat-value">{hostnames.length}</div>
+        <div className="stat-label">Subdomínios</div>
+      </div>
+      <div className="stat">
+        <div className="stat-value green">{validCount}</div>
+        <div className="stat-label">Válidos hoje</div>
+      </div>
+      <div className="stat">
+        <div className="stat-value rust">{expiredCount}</div>
+        <div className="stat-label">Expirados</div>
+      </div>
+    </div>
+  );
+}
+
+function CertCard({ cert, onCopy }){
+  const [showSan, setShowSan] = useState(false);
+  const now = Date.now() / 1000;
+  const valid = cert.not_after > now;
+  const san = cert.san_dns_names || [];
+
+  return (
+    <div className="cert-card">
+      <div className="cert-top">
+        <div className="cert-subject">{cert.subject_cn || "(sem CN)"}</div>
+        <span className={"badge " + (valid ? "valid" : "expired")}>
+          {valid ? "Válido" : "Expirado"}
+        </span>
+      </div>
+      <div className="cert-meta">
+        <div className="row"><span className="k">Emissor</span><span>{cert.issuer_cn || "—"}</span></div>
+        <div className="row"><span className="k">Emitido</span><span className="mono">{fmtDate(cert.not_before)}</span></div>
+        <div className="row"><span className="k">Expira</span><span className="mono">{fmtDate(cert.not_after)}</span></div>
+      </div>
+      {san.length > 1 && (
+        <button className="san-toggle" onClick={() => setShowSan(s => !s)}>
+          {showSan ? "ocultar" : `+${san.length - 1} domínio(s) no certificado`}
+        </button>
+      )}
+      {showSan && (
+        <div className="san-list">
+          {san.map((s, i) => <div key={i}>{s}</div>)}
+        </div>
+      )}
+      <div className="cert-hash">
+        <span className="mono" style={{color: "var(--ink-faint)", fontSize: "11.5px"}}>{truncHash(cert.hash)}</span>
+        <button onClick={() => { copyText(cert.hash); onCopy("Hash copiado"); }}>copiar hash</button>
+      </div>
+    </div>
+  );
+}
+
+function CertSection({ certs, onCopy }){
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("recent");
+
+  const filtered = useMemo(() => {
+    const now = Date.now() / 1000;
+    let list = certs;
+    if(filter === "valid") list = list.filter(c => c.not_after > now);
+    if(filter === "expired") list = list.filter(c => c.not_after <= now);
+    list = [...list].sort((a, b) => {
+      if(sort === "recent") return (b.not_before || 0) - (a.not_before || 0);
+      if(sort === "expiry") return (b.not_after || 0) - (a.not_after || 0);
+      return (a.subject_cn || "").localeCompare(b.subject_cn || "");
+    });
+    return list;
+  }, [certs, filter, sort]);
+
+  return (
+    <div className="section">
+      <div className="section-head">
+        <div className="section-title">
+          <h2>Certificados TLS</h2>
+          <span className="count mono">{filtered.length} de {certs.length}</span>
+        </div>
+        <div className="section-controls">
+          <select className="select" value={filter} onChange={e => setFilter(e.target.value)}>
+            <option value="all">Todos</option>
+            <option value="valid">Válidos</option>
+            <option value="expired">Expirados</option>
+          </select>
+          <select className="select" value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="recent">Mais recentes</option>
+            <option value="expiry">Expiração</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="glyph">✦</div>
+          <p>Nenhum certificado corresponde a este filtro.</p>
+        </div>
+      ) : (
+        <div className="cert-grid">
+          {filtered.map((c, i) => <CertCard key={c.hash || i} cert={c} onCopy={onCopy} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HostSection({ hostnames, domain, onCopy }){
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(150);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? hostnames.filter(h => h.toLowerCase().includes(q)) : hostnames;
+    return [...list].sort();
+  }, [hostnames, query]);
+
+  const shown = filtered.slice(0, visible);
+
+  const renderName = (h) => {
+    if(domain && h.endsWith("." + domain)){
+      const prefix = h.slice(0, h.length - domain.length - 1);
+      return <span className="name">{prefix}<span className="root">.{domain}</span></span>;
+    }
+    return <span className="name">{h}</span>;
+  };
+
+  return (
+    <div className="section">
+      <div className="section-head">
+        <div className="section-title">
+          <h2>Subdomínios</h2>
+          <span className="count mono">{filtered.length} de {hostnames.length}</span>
+        </div>
+        <div className="section-controls">
+          <input
+            className="filter-input"
+            placeholder="filtrar…"
+            value={query}
+            onChange={e => { setQuery(e.target.value); setVisible(150); }}
+          />
+          <button className="btn-ghost" onClick={() => {
+            copyText(filtered.join("\n"));
+            onCopy("Lista copiada");
+          }}>copiar tudo</button>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="glyph">✦</div>
+          <p>Nenhum subdomínio corresponde a este filtro.</p>
+        </div>
+      ) : (
+        <div className="host-panel">
+          <div className="host-list">
+            {shown.map((h, i) => (
+              <div className="host-item" key={h + i}>
+                {renderName(h)}
+                <button onClick={() => { copyText(h); onCopy("Copiado"); }}>copiar</button>
+              </div>
+            ))}
+          </div>
+          {visible < filtered.length && (
+            <div className="load-more-row">
+              <button className="btn-ghost" onClick={() => setVisible(v => v + 150)}>
+                mostrar mais ({filtered.length - visible} restantes)
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LoadingLedger(){
+  return (
+    <div className="section">
+      <div className="loading-wrap" style={{height: 220}}>
+        <div className="scan-line"></div>
+        <div className="skeleton-row" style={{width: "40%"}}></div>
+        <div className="skeleton-row" style={{width: "70%"}}></div>
+        <div className="skeleton-row" style={{width: "55%"}}></div>
+        <div className="skeleton-row" style={{width: "65%"}}></div>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [theme, setTheme] = useState("dark");
+  const [input, setInput] = useState("");
+  const [domain, setDomain] = useState(null);
+  const [certs, setCerts] = useState([]);
+  const [hostnames, setHostnames] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [toast, showToast] = useToast();
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  const runSearch = useCallback(async (raw) => {
+    const d = cleanDomain(raw);
+    if(!d) return;
+    setDomain(d);
+    setLoading(true);
+    setError(null);
+    try{
+      const [certData, hostData] = await Promise.all([
+        fetchJson(CERT_URL(d)),
+        fetchJson(HOST_URL(d)),
+      ]);
+      setCerts(Array.isArray(certData) ? certData : []);
+      setHostnames(Array.isArray(hostData) ? hostData : []);
+    }catch(e){
+      setError("Não foi possível consultar " + d + " agora. Os espelhos usados para contornar o CORS do ctl.shodan.io podem estar temporariamente fora do ar — tente novamente em instantes, ou hospede este site (ex. GitHub Pages) em vez de abrir o arquivo direto do computador.");
+      setCerts([]);
+      setHostnames([]);
+    }finally{
+      setLoading(false);
+    }
+  }, []);
+
+  const handleSubmit = () => runSearch(input);
+
+  return (
+    <React.Fragment>
+      <div className="topbar">
+        <div className="brand">
+          <span className="brand-mark">Crivo</span>
+          <span className="brand-sub">CT Log Explorer</span>
+        </div>
+        <button
+          className="theme-toggle"
+          onClick={() => setTheme(t => t === "dark" ? "light" : "dark")}
+          aria-label="Alternar tema"
+          title="Alternar tema"
+        >
+          {theme === "dark" ? "☾" : "☀"}
+        </button>
+      </div>
+
+      <div className="shell">
+        <div className="hero">
+          <p className="eyebrow">Certificate Transparency</p>
+          <h1>Todo certificado <em>deixa um rastro.</em></h1>
+          <p>Consulte o histórico de certificados TLS e descubra os subdomínios públicos de qualquer domínio, direto dos logs de Certificate Transparency indexados pelo Shodan.</p>
+
+          <div className="search-row">
+            <div className="search-field">
+              <span className="prompt">&gt;</span>
+              <input
+                type="text"
+                placeholder="exemplo.com"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => { if(e.key === "Enter") handleSubmit(); }}
+                autoComplete="off"
+                spellCheck="false"
+              />
+            </div>
+            <button className="btn-primary" onClick={handleSubmit} disabled={loading}>
+              {loading ? "Consultando…" : "Consultar"}
+            </button>
+          </div>
+
+          <div className="chips">
+            <span>Experimente:</span>
+            {EXAMPLES.map(ex => (
+              <button className="chip" key={ex} onClick={() => { setInput(ex); runSearch(ex); }}>{ex}</button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="error-banner">
+              <span>{error}</span>
+              <button onClick={() => runSearch(domain)}>Tentar novamente</button>
+            </div>
+          )}
+        </div>
+
+        {loading && <LoadingLedger />}
+
+        {!loading && domain && !error && (
+          <React.Fragment>
+            <StatStrip certs={certs} hostnames={hostnames} />
+            <CertSection certs={certs} onCopy={showToast} />
+            <HostSection hostnames={hostnames} domain={domain} onCopy={showToast} />
+          </React.Fragment>
+        )}
+
+        {!loading && !domain && !error && (
+          <div className="empty-state">
+            <div className="glyph">✦</div>
+            <p>Digite um domínio acima para ver seus certificados e subdomínios registrados publicamente.</p>
+          </div>
+        )}
+      </div>
+
+      <footer>
+        <span>Crivo — dados via ctl.shodan.io</span>
+        <span>Somente informações públicas de logs de Certificate Transparency</span>
+      </footer>
+
+      {toast && <div className="toast">{toast}</div>}
+    </React.Fragment>
+  );
+}
+
+const rootEl = document.getElementById("root");
+rootEl.innerHTML = "";
+ReactDOM.createRoot(rootEl).render(<App />);
+</script>
+
+<script>
+  (function(){
+    try {
+      var src = document.getElementById("app-source").textContent;
+      var out = Babel.transform(src, {
+        presets: [["react", { runtime: "classic" }]]
+      }).code;
+      var s = document.createElement("script");
+      s.textContent = out;
+      document.body.appendChild(s);
+    } catch (e) {
+      var hint = document.getElementById("boot-hint");
+      if (hint) {
+        hint.innerHTML = "<strong style='color:#C06A4E;'>Erro ao compilar o app</strong>" +
+          "<pre style='white-space:pre-wrap;font-size:12px;font-family:IBM Plex Mono,monospace;color:#E9E6DF;margin-top:10px;'>" +
+          String(e.message || e).replace(/</g, "&lt;") + "</pre>";
+      }
+      console.error(e);
+    }
+  })();
+</script>
+</body>
+</html>
